@@ -14,9 +14,11 @@ import { join } from "node:path";
 const ENTRY_LINE =
   "I'm out recharging my human batteries — your email is safe, and I'll answer once I've remembered what day it is.";
 
-// Guard: the entry must stay a single line under 120 characters.
-if (ENTRY_LINE.length >= 120 || ENTRY_LINE.includes("\n")) {
-  throw new Error("entry line must be one line under 120 characters");
+// Guard: the entry must stay a single line within the gate, counted the
+// way the gate counts it — UTF-8 characters, not UTF-16 code units (the
+// line's em-dash is 1 code unit but 3 UTF-8 bytes, so .length undercounts).
+if (Buffer.byteLength(ENTRY_LINE, "utf8") > 120 || ENTRY_LINE.includes("\n")) {
+  throw new Error("entry line must be one line of at most 120 UTF-8 characters");
 }
 
 const outDir = process.argv[2] ?? process.env.OUTPUT_DIR ?? "/output";
